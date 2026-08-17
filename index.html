@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-100 text-slate-800">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Unidad 2: Evolución Cliente-Servidor y MVC - UCATEC</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Fira Code', 'monospace']
+          },
+          colors: {
+            ucatec: {
+              red: '#D32F2F',
+              redHover: '#B71C1C',
+              blue: '#1A237E',
+              blueLight: '#3F51B5',
+              bgLight: '#F4F6F9'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .pulse-glow { box-shadow: 0 0 22px rgba(26, 35, 126, 0.3); }
+    .active-node { transform: scale(1.02); transition: all 0.3s ease; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+  </style>
+</head>
+<body class="h-full font-sans antialiased bg-slate-100 text-slate-800 flex flex-col justify-between overflow-x-hidden">
+
+  <!-- ENCABEZADO INSTITUCIONAL UCATEC -->
+  <header class="border-b-4 border-ucatec-red bg-white shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between flex-wrap gap-4">
+      
+      <!-- LOGO UCATEC + INFORMACIÓN DOCENTE -->
+      <div class="flex items-center space-x-4">
+        <div class="flex flex-col items-center justify-center bg-white px-3 py-1.5 rounded-xl border border-slate-200 shadow-sm">
+          <svg class="h-8 w-auto" viewBox="0 0 320 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="160" y="24" text-anchor="middle" fill="#D32F2F" font-family="Inter, sans-serif" font-size="20" font-weight="800" letter-spacing="2">UNIVERSIDAD</text>
+            <text x="160" y="66" text-anchor="middle" fill="#1A237E" font-family="Inter, sans-serif" font-size="44" font-weight="900" letter-spacing="3">UCATEC</text>
+          </svg>
+        </div>
+
+        <div class="border-l-2 border-slate-200 pl-3">
+          <h1 class="font-extrabold text-base sm:text-lg text-ucatec-blue leading-tight flex items-center gap-2">
+            Unidad 2: Evolución Arquitectónica Cliente-Servidor
+            <span class="bg-ucatec-red/10 text-ucatec-red text-xs px-2.5 py-0.5 rounded-full font-semibold border border-ucatec-red/20">Recurso Didáctico</span>
+          </h1>
+          <div class="text-xs font-semibold text-slate-600 flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
+            <span><i class="fa-solid fa-user-tie text-ucatec-red"></i> Docente: <strong class="text-ucatec-blue">Mgr. Ing. Gustavo Rojas Valdivia</strong></span>
+            <a href="https://wa.me/59177435817" target="_blank" class="text-emerald-600 hover:text-emerald-700 font-bold flex items-center gap-1 transition-colors">
+              <i class="fa-brands fa-whatsapp text-emerald-500"></i> +591 77435817
+            </a>
+            <a href="mailto:grv.trainer@gmail.com" class="text-slate-600 hover:text-ucatec-blue font-medium flex items-center gap-1 transition-colors">
+              <i class="fa-solid fa-envelope text-ucatec-red"></i> grv.trainer@gmail.com
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- MENÚ DE NAVEGACIÓN -->
+      <nav class="flex flex-wrap space-x-1 bg-slate-100 p-1.5 rounded-xl border border-slate-200 text-xs font-bold">
+        <button onclick="switchTab('evolucion')" id="tab-evolucion" class="tab-btn active px-3 py-2 rounded-lg bg-ucatec-blue text-white transition-all shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-timeline text-xs"></i> 2.1 Evolución Histórica
+        </button>
+        <button onclick="switchTab('tres-capas')" id="tab-tres-capas" class="tab-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-layer-group text-xs text-purple-700"></i> 2.2 Modelo 3 Capas
+        </button>
+        <button onclick="switchTab('mvc')" id="tab-mvc" class="tab-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-diagram-project text-xs text-emerald-700"></i> 2.3 Patrón MVC
+        </button>
+        <button onclick="switchTab('multicapa')" id="tab-multicapa" class="tab-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-cubes text-xs text-amber-600"></i> 2.4 Multicapa (N-Tier)
+        </button>
+        <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-graduation-cap text-xs"></i> Quiz Aula
+        </button>
+        <button onclick="switchTab('guia')" id="tab-guia" class="tab-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-book-open text-xs text-ucatec-red"></i> Guía Docente
+        </button>
+        <button onclick="switchTab('glosario')" id="tab-glosario" class="tab-btn px-3 py-2 rounded-lg text-slate-600 hover:bg-slate-200 transition-all flex items-center gap-1.5">
+          <i class="fa-solid fa-book-atlas text-xs text-indigo-600"></i> Glosario
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENIDO PRINCIPAL -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-grow">
+
+    <!-- SECCIÓN 2.1: EVOLUCIÓN HISTÓRICA DEL MODELO CLIENTE-SERVIDOR -->
+    <section id="sec-evolucion" class="space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-md space-y-6">
+        <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-ucatec-blue flex items-center gap-2">
+              <i class="fa-solid fa-timeline text-ucatec-red"></i> 2.1. Origen y Evolución Histórica de Arquitecturas
+            </h2>
+            <p class="text-xs text-slate-600 font-medium">
+              Explora cómo migró la industria desde la era del Mainframe centralizado hasta las arquitecturas distribuidas modernas.
+            </p>
+          </div>
+          <span class="bg-ucatec-blue/10 text-ucatec-blue text-xs px-3 py-1 rounded-full font-bold border border-ucatec-blue/20 self-start sm:self-auto">
+            Subtema 2.1
+          </span>
+        </div>
+
+        <!-- SELECTOR DE PARADIGMAS HISTÓRICOS -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <button onclick="selectEra('mainframe')" id="btn-era-mainframe" class="p-3.5 bg-blue-50 border-2 border-ucatec-blue rounded-xl text-left hover:bg-blue-100 transition-all shadow-sm">
+            <span class="text-[10px] font-mono font-bold text-ucatec-red block uppercase">Años 60s - 70s</span>
+            <div class="font-extrabold text-xs text-ucatec-blue flex items-center gap-1.5 my-1">
+              <i class="fa-solid fa-computer"></i> 1. Mainframe Centralizado
+            </div>
+            <p class="text-[11px] text-slate-600 font-medium">Terminales bobas (Dumb Terminals) sin procesamiento local.</p>
+          </button>
+
+          <button onclick="selectEra('fatclient')" id="btn-era-fatclient" class="p-3.5 bg-white border border-slate-200 rounded-xl text-left hover:bg-blue-50 transition-all shadow-sm">
+            <span class="text-[10px] font-mono font-bold text-slate-500 block uppercase">Años 80s - 90s</span>
+            <div class="font-extrabold text-xs text-slate-800 flex items-center gap-1.5 my-1">
+              <i class="fa-solid fa-desktop text-purple-700"></i> 2. Cliente Pesado (2 Capas)
+            </div>
+            <p class="text-[11px] text-slate-600 font-medium">Lógica de negocio ejecutada completamente en la PC cliente.</p>
+          </button>
+
+          <button onclick="selectEra('thinclient')" id="btn-era-thinclient" class="p-3.5 bg-white border border-slate-200 rounded-xl text-left hover:bg-blue-50 transition-all shadow-sm">
+            <span class="text-[10px] font-mono font-bold text-slate-500 block uppercase">Años 90s - 2000s</span>
+            <div class="font-extrabold text-xs text-slate-800 flex items-center gap-1.5 my-1">
+              <i class="fa-solid fa-globe text-emerald-700"></i> 3. Cliente Ligero Web (3 Capas)
+            </div>
+            <p class="text-[11px] text-slate-600 font-medium">Navegador web simple; la lógica se traslada al servidor.</p>
+          </button>
+
+          <button onclick="selectEra('modern')" id="btn-era-modern" class="p-3.5 bg-white border border-slate-200 rounded-xl text-left hover:bg-blue-50 transition-all shadow-sm">
+            <span class="text-[10px] font-mono font-bold text-slate-500 block uppercase">Actualidad (2010+)</span>
+            <div class="font-extrabold text-xs text-slate-800 flex items-center gap-1.5 my-1">
+              <i class="fa-solid fa-mobile-screen-button text-amber-600"></i> 4. Multicapa & SPA/APIs
+            </div>
+            <p class="text-[11px] text-slate-600 font-medium">Frontends inteligentes (React/Mobile) consumiendo APIs REST.</p>
+          </button>
+        </div>
+
+        <!-- INSPECTOR DIDÁCTICO DE DISTRIBUCIÓN DE RESPONSABILIDADES -->
+        <div class="bg-slate-900 rounded-2xl p-6 text-white space-y-5 shadow-xl">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800 pb-3">
+            <div>
+              <span id="era-badge-title" class="font-mono text-xs text-yellow-400 font-bold uppercase tracking-wider block">
+                // ARQUITECTURA SELECCIONADA:
+              </span>
+              <h3 id="era-main-title" class="text-base font-extrabold text-white">
+                1. Era del Mainframe Centralizado (Años 60-70)
+              </h3>
+            </div>
+            <span id="era-paradigm-tag" class="px-3 py-1 bg-blue-500/20 text-blue-300 text-xs font-mono font-bold rounded-lg border border-blue-500/30 self-start md:self-auto">
+              Procesamiento 100% Centralizado
+            </span>
+          </div>
+
+          <!-- MAPA VISUAL DE UBICACIÓN DE CAPAS -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 font-mono text-xs">
+            
+            <!-- CAPA 1: PRESENTACIÓN -->
+            <div id="era-layer-ui" class="bg-slate-800 p-4 rounded-xl border-2 border-amber-500 space-y-2">
+              <div class="flex items-center justify-between text-amber-400">
+                <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-display"></i> Interfaz (UI)</span>
+                <span id="tag-ui-location" class="text-[10px] bg-amber-500/20 px-2 py-0.5 rounded font-bold border border-amber-500/40">Terminal Boba</span>
+              </div>
+              <p id="desc-ui" class="text-slate-300 text-[11px] font-sans leading-relaxed">
+                Solo muestra texto verde/negro recibido por línea serial. La terminal no tiene microprocesador para calcular nada.
+              </p>
+            </div>
+
+            <!-- CAPA 2: LÓGICA DE NEGOCIO -->
+            <div id="era-layer-logic" class="bg-slate-800 p-4 rounded-xl border-2 border-cyan-500 space-y-2">
+              <div class="flex items-center justify-between text-cyan-400">
+                <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-gears"></i> Lógica de Negocio</span>
+                <span id="tag-logic-location" class="text-[10px] bg-cyan-500/20 px-2 py-0.5 rounded font-bold border border-cyan-500/40">Mainframe Central</span>
+              </div>
+              <p id="desc-logic" class="text-slate-300 text-[11px] font-sans leading-relaxed">
+                Todas las reglas de negocio, cálculos de planillas y validaciones se procesan en la CPU principal del Mainframe.
+              </p>
+            </div>
+
+            <!-- CAPA 3: DATOS -->
+            <div id="era-layer-data" class="bg-slate-800 p-4 rounded-xl border-2 border-emerald-500 space-y-2">
+              <div class="flex items-center justify-between text-emerald-400">
+                <span class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-database"></i> Datos / Storage</span>
+                <span id="tag-data-location" class="text-[10px] bg-emerald-500/20 px-2 py-0.5 rounded font-bold border border-emerald-500/40">Mainframe Central</span>
+              </div>
+              <p id="desc-data" class="text-slate-300 text-[11px] font-sans leading-relaxed">
+                Cintas magnéticas o discos primarios directamente conectados al Mainframe.
+              </p>
+            </div>
+
+          </div>
+
+          <!-- COMPARATIVA TÉCNICA DE VENTAJAS Y DESVENTAJAS DE ESTA ERA -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 text-xs font-sans">
+            <div class="bg-emerald-950/40 border border-emerald-800/60 p-3.5 rounded-xl text-emerald-200 space-y-1">
+              <span class="font-bold font-mono text-emerald-400 flex items-center gap-1.5 text-xs">
+                <i class="fa-solid fa-circle-check"></i> Ventaja Principal de la Era:
+              </span>
+              <p id="era-pros" class="text-[11px] leading-relaxed">
+                Administración y seguridad 100% centralizadas. No había peligro de fuga de datos en clientes locales.
+              </p>
+            </div>
+
+            <div class="bg-rose-950/40 border border-rose-800/60 p-3.5 rounded-xl text-rose-200 space-y-1">
+              <span class="font-bold font-mono text-rose-400 flex items-center gap-1.5 text-xs">
+                <i class="fa-solid fa-circle-xmark"></i> Desventaja o Cello de Botella:
+              </span>
+              <p id="era-cons" class="text-[11px] leading-relaxed">
+                Costo astronómico del hardware Mainframe y saturación total del equipo si aumentaba el número de terminales.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2.2: MODELO DE 3 CAPAS -->
+    <section id="sec-tres-capas" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-md space-y-6">
+        <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-ucatec-blue flex items-center gap-2">
+              <i class="fa-solid fa-layer-group text-purple-700"></i> 2.2. Modelo de 3 Capas (Aislamiento de Responsabilidades)
+            </h2>
+            <p class="text-xs text-slate-600 font-medium">
+              Simulador del flujo de datos entre la Capa de Presentación, la Capa de Lógica de Negocio y la Capa de Datos.
+            </p>
+          </div>
+          <span class="bg-purple-100 text-purple-800 text-xs px-3 py-1 rounded-full font-bold border border-purple-200 self-start sm:self-auto">
+            Subtema 2.2
+          </span>
+        </div>
+
+        <!-- CONTROLES DEL SIMULADOR DE 3 CAPAS -->
+        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-700">Acción Académica a Simular:</span>
+            <select id="select-3capas-action" onchange="reset3CapasFlow()" class="bg-white text-slate-800 text-xs font-bold rounded-lg px-3 py-2 border border-slate-300 focus:outline-none">
+              <option value="inscribir">1. Inscribir Materia (Validación + Registro BD)</option>
+              <option value="notas">2. Consultar Historial de Notas (Lectura BD)</option>
+              <option value="pago">3. Registrar Pago de Colegiatura (Transacción Financiera)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="prev3CapasStep()" id="btn-3capas-prev" disabled class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-200 text-slate-600 disabled:opacity-40">
+              <i class="fa-solid fa-backward"></i> Paso Anterior
+            </button>
+            <button onclick="next3CapasStep()" id="btn-3capas-next" class="px-4 py-1.5 rounded-lg text-xs font-extrabold bg-purple-700 hover:bg-purple-800 text-white shadow">
+              Siguiente Paso <i class="fa-solid fa-forward"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ESQUEMA VISUAL DE LAS 3 CAPAS -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 relative">
+          
+          <!-- CAPA 1: PRESENTACIÓN -->
+          <div id="card-capa-1" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 space-y-3 transition-all">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <span class="text-xs font-extrabold text-blue-700 font-mono uppercase">CAPA 1: PRESENTACIÓN</span>
+              <i class="fa-solid fa-laptop text-lg text-blue-700"></i>
+            </div>
+            <h4 class="font-bold text-xs text-slate-800">Interfaz de Usuario (UI)</h4>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Formularios HTML, React o vistas móviles. Su única función es recolectar clics/datos del usuario y mostrar la respuesta final.
+            </p>
+            <div id="status-capa-1" class="p-2.5 bg-white rounded-lg border border-slate-200 text-[11px] font-mono text-slate-700">
+              Estado: Esperando acción...
+            </div>
+          </div>
+
+          <!-- CAPA 2: LÓGICA DE NEGOCIO -->
+          <div id="card-capa-2" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 space-y-3 transition-all opacity-60">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <span class="text-xs font-extrabold text-purple-700 font-mono uppercase">CAPA 2: LÓGICA NEGOCIO</span>
+              <i class="fa-solid fa-gears text-lg text-purple-700"></i>
+            </div>
+            <h4 class="font-bold text-xs text-slate-800">Reglas de Sistema (Backend)</h4>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Servidor de Aplicaciones. Procesa algoritmos, valida prerrequisitos académicos y aplica políticas de la UCATEC antes de tocar la BD.
+            </p>
+            <div id="status-capa-2" class="p-2.5 bg-white rounded-lg border border-slate-200 text-[11px] font-mono text-slate-700">
+              Estado: Inactivo.
+            </div>
+          </div>
+
+          <!-- CAPA 3: DATOS -->
+          <div id="card-capa-3" class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 space-y-3 transition-all opacity-60">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <span class="text-xs font-extrabold text-emerald-700 font-mono uppercase">CAPA 3: BASE DE DATOS</span>
+              <i class="fa-solid fa-database text-lg text-emerald-700"></i>
+            </div>
+            <h4 class="font-bold text-xs text-slate-800">Persistencia de Datos</h4>
+            <p class="text-[11px] text-slate-600 leading-relaxed">
+              Motor PostgreSQL / MySQL. Almacena de forma persistente y segura los registros académicos y financieros.
+            </p>
+            <div id="status-capa-3" class="p-2.5 bg-white rounded-lg border border-slate-200 text-[11px] font-mono text-slate-700">
+              Estado: Inactivo.
+            </div>
+          </div>
+
+        </div>
+
+        <!-- DIAGNÓSTICO DEL PASO ACTUAL EN 3 CAPAS -->
+        <div id="box-3capas-explanation" class="p-4 bg-purple-50 border border-purple-200 rounded-xl text-xs font-medium text-slate-800 flex items-start gap-3 shadow-sm">
+          <i class="fa-solid fa-chalkboard-user text-purple-700 text-lg shrink-0 mt-0.5"></i>
+          <div>
+            <strong class="text-purple-900 block font-bold mb-0.5" id="title-3capas-step">Paso 0: Preparado para iniciar</strong>
+            <span id="desc-3capas-step">Haz clic en <strong>"Siguiente Paso"</strong> para observar cómo la petición pasa de la Capa 1 a la Capa 2 y finalmente a la Capa 3 sin mezclar responsabilidades.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2.3: MODELO VISTA CONTROLADOR (MVC) -->
+    <section id="sec-mvc" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-md space-y-6">
+        <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-ucatec-blue flex items-center gap-2">
+              <i class="fa-solid fa-diagram-project text-emerald-700"></i> 2.3. Patrón de Diseño Modelo-Vista-Controlador (MVC)
+            </h2>
+            <p class="text-xs text-slate-600 font-medium">
+              Simulador interactivo del flujo de eventos interno entre el Modelo, la Vista y el Controlador.
+            </p>
+          </div>
+          <span class="bg-emerald-100 text-emerald-800 text-xs px-3 py-1 rounded-full font-bold border border-emerald-200 self-start sm:self-auto">
+            Subtema 2.3
+          </span>
+        </div>
+
+        <!-- SIMULADOR INTERACTIVO DE COMPONENTES MVC -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- VISTA (VIEW) -->
+          <div class="bg-blue-50/60 p-5 rounded-2xl border-2 border-blue-300 space-y-4 shadow-sm flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 bg-blue-600 text-white text-xs font-bold rounded-lg font-mono">1. VISTA (VIEW)</span>
+                <i class="fa-solid fa-eye text-blue-600 text-lg"></i>
+              </div>
+              <h3 class="font-extrabold text-xs text-slate-800">Interfaz Gráfica / Plantilla</h3>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Responsable de renderizar la información al usuario. <strong>No contiene reglas de negocio ni consultas a la BD.</strong>
+              </p>
+
+              <!-- Formulario de Entrada en la Vista -->
+              <div class="bg-white p-3 rounded-xl border border-blue-200 space-y-2">
+                <label class="text-[11px] font-bold text-slate-700 block">Acción del Estudiante:</label>
+                <input type="text" id="mvc-input-carrera" value="Ingeniería de Sistemas" class="w-full text-xs font-mono p-2 border border-slate-300 rounded focus:outline-none" placeholder="Nombre de carrera">
+                <button onclick="triggerMvcFlow()" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded transition-colors shadow">
+                  <i class="fa-solid fa-paper-plane"></i> Enviar Petición a Controlador
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 p-3 rounded-xl font-mono text-[10px] text-blue-300">
+              <span>// Código Renderizado (HTML/Blade):</span>
+              <p class="text-slate-300 mt-1">&lt;h1&gt;Estudiantes de {{ carrera }}&lt;/h1&gt;</p>
+            </div>
+          </div>
+
+          <!-- CONTROLADOR (CONTROLLER) -->
+          <div class="bg-purple-50/60 p-5 rounded-2xl border-2 border-purple-300 space-y-4 shadow-sm flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 bg-purple-700 text-white text-xs font-bold rounded-lg font-mono">2. CONTROLADOR</span>
+                <i class="fa-solid fa-route text-purple-700 text-lg"></i>
+              </div>
+              <h3 class="font-extrabold text-xs text-slate-800">Cerebro / Orquestador</h3>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Recibe la solicitud de la Vista, valida la entrada, invoca los métodos del Modelo y selecciona la Vista de retorno.
+              </p>
+
+              <div id="mvc-controller-status" class="bg-white p-3 rounded-xl border border-purple-200 text-xs font-mono text-slate-700 space-y-1">
+                <span class="text-purple-700 font-bold block">// Estado del Controlador:</span>
+                <p id="mvc-controller-log" class="text-[11px] text-slate-600">Esperando solicitud HTTP...</p>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 p-3 rounded-xl font-mono text-[10px] text-purple-300">
+              <span>// Controller Method:</span>
+              <p class="text-slate-300 mt-1">public function buscar($req) {<br>&nbsp;&nbsp;$datos = EstudianteModel::getByCarrera($req);<br>&nbsp;&nbsp;return view('lista', $datos);<br>}</p>
+            </div>
+          </div>
+
+          <!-- MODELO (MODEL) -->
+          <div class="bg-emerald-50/60 p-5 rounded-2xl border-2 border-emerald-300 space-y-4 shadow-sm flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 bg-emerald-600 text-white text-xs font-bold rounded-lg font-mono">3. MODELO (MODEL)</span>
+                <i class="fa-solid fa-database text-emerald-600 text-lg"></i>
+              </div>
+              <h3 class="font-extrabold text-xs text-slate-800">Estructura de Datos & BD</h3>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                Representa los datos y las reglas de acceso a la base de datos (ORM / Consultas SQL). No conoce la existencia de la Vista.
+              </p>
+
+              <div id="mvc-model-status" class="bg-white p-3 rounded-xl border border-emerald-200 text-xs font-mono text-slate-700 space-y-1">
+                <span class="text-emerald-700 font-bold block">// Respuesta de Datos (JSON/Tupla):</span>
+                <p id="mvc-model-log" class="text-[11px] text-slate-600">Esperando llamada de Controlador...</p>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 p-3 rounded-xl font-mono text-[10px] text-emerald-300">
+              <span>// Model SQL / ORM Query:</span>
+              <p class="text-slate-300 mt-1">SELECT * FROM estudiantes WHERE carrera = 'Sistemas';</p>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- EXPLICACIÓN INTERACTIVA DE VENTAJAS DEL MVC -->
+        <div class="p-4 bg-slate-900 rounded-2xl text-white text-xs space-y-2 font-mono">
+          <span class="text-yellow-400 font-bold block">// ¿Por qué usamos MVC en el Desarrollo Web Profesional?</span>
+          <p class="text-slate-300 font-sans leading-relaxed">
+            Permite la <strong>separación de responsabilidades (SoC)</strong>: Un diseñador frontend puede modificar la <strong>Vista</strong> sin romper las consultas SQL del <strong>Modelo</strong>, mientras que un programador backend puede optimizar el <strong>Controlador</strong> sin alterar el diseño visual.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN 2.4: MULTICAPA Y MICROSERVICIOS -->
+    <section id="sec-multicapa" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-md space-y-6">
+        <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-bold text-ucatec-blue flex items-center gap-2">
+              <i class="fa-solid fa-cubes text-amber-600"></i> 2.4. Arquitectura Multicapa Empresarial & Microservicios
+            </h2>
+            <p class="text-xs text-slate-600 font-medium">
+              Evolución desde aplicaciones monolíticas hacia arquitecturas desacopladas de N-Capas (N-Tier) y Microservicios.
+            </p>
+          </div>
+          <span class="bg-amber-100 text-amber-800 text-xs px-3 py-1 rounded-full font-bold border border-amber-200 self-start sm:self-auto">
+            Subtema 2.4
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- TARJETA 1: ARQUITECTURA MONOLÍTICA -->
+          <div class="bg-rose-50/60 p-5 rounded-2xl border-2 border-rose-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 bg-rose-600 text-white text-xs font-bold rounded-lg font-mono">ARQUITECTURA MONOLÍTICA</span>
+              <i class="fa-solid fa-box text-rose-600 text-xl"></i>
+            </div>
+            <p class="text-xs text-slate-700 font-medium">
+              Todo el código (UI, autenticación, calificaciones, pagos y reportes) está empaquetado en un solo proyecto ejecutable gigante.
+            </p>
+            <ul class="text-xs text-slate-600 space-y-2 list-disc list-inside bg-white p-3 rounded-xl border border-rose-200">
+              <li><strong>Riesgo:</strong> Si falla el módulo de calificaciones, cae todo el sistema universitario.</li>
+              <li><strong>Despliegue:</strong> Cualquier cambio mínimo requiere recompilar y reiniciar todo el servidor.</li>
+              <li><strong>Escalabilidad:</strong> Se debe duplicar todo el monolito en RAM aunque solo se necesite más capacidad en pagos.</li>
+            </ul>
+          </div>
+
+          <!-- TARJETA 2: ARQUITECTURA MULTICAPA / MICROSERVICIOS -->
+          <div class="bg-emerald-50/60 p-5 rounded-2xl border-2 border-emerald-200 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="px-2.5 py-1 bg-emerald-600 text-white text-xs font-bold rounded-lg font-mono">ARQUITECTURA MULTICAPA / MICROSERVICIOS</span>
+              <i class="fa-solid fa-network-wired text-emerald-600 text-xl"></i>
+            </div>
+            <p class="text-xs text-slate-700 font-medium">
+              El sistema se divide en servicios autónomos e independientes conectados mediante un API Gateway y protocolo HTTP/JSON.
+            </p>
+            <ul class="text-xs text-slate-600 space-y-2 list-disc list-inside bg-white p-3 rounded-xl border border-emerald-200">
+              <li><strong>Tolerancia a Fallos:</strong> Si falla el microservicio de inscripciones, el módulo de notas sigue operando.</li>
+              <li><strong>Escalabilidad Independiente:</strong> Se asigna más CPU/RAM únicamente al microservicio saturado.</li>
+              <li><strong>Tecnologías Mixtas:</strong> El servicio de notas puede usarse en Node.js y el de inteligencia académica en Python.</li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN QUIZ UNIDAD 2 -->
+    <section id="sec-quiz" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-md space-y-6 max-w-3xl mx-auto">
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div>
+            <h2 class="text-lg font-bold text-ucatec-blue flex items-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-ucatec-red"></i> Evaluación Formativa - Unidad 2 UCATEC
+            </h2>
+            <p class="text-xs text-slate-600 font-medium">Evaluación de conceptos de Evolución, 3 Capas, MVC y Multicapa.</p>
+          </div>
+          <span id="quiz-score" class="px-4 py-1.5 bg-ucatec-blue text-white font-mono font-bold text-sm rounded-xl shadow">
+            Puntos: 0/4
+          </span>
+        </div>
+
+        <div id="quiz-container" class="space-y-6">
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <p class="text-xs sm:text-sm font-bold text-slate-800">1. En la era del "Cliente Pesado" (2 Capas), ¿dónde se ejecutaba la lógica de negocio?</p>
+            <div class="space-y-2">
+              <button onclick="answerQuiz(1, false, this)" class="w-full text-left p-3 rounded-lg bg-white text-xs font-medium text-slate-700 border border-slate-300">
+                A) En el Servidor de Aplicaciones mediante un API Gateway.
+              </button>
+              <button onclick="answerQuiz(1, true, this)" class="w-full text-left p-3 rounded-lg bg-white text-xs font-medium text-slate-700 border border-slate-300">
+                B) Directamente en la computadora cliente del usuario.
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <p class="text-xs sm:text-sm font-bold text-slate-800">2. En el patrón MVC, ¿cuál es la responsabilidad estricta del Modelo (Model)?</p>
+            <div class="space-y-2">
+              <button onclick="answerQuiz(2, true, this)" class="w-full text-left p-3 rounded-lg bg-white text-xs font-medium text-slate-700 border border-slate-300">
+                A) Gestionar los datos y las reglas de acceso a la base de datos.
+              </button>
+              <button onclick="answerQuiz(2, false, this)" class="w-full text-left p-3 rounded-lg bg-white text-xs font-medium text-slate-700 border border-slate-300">
+                B) Renderizar las etiquetas HTML y botones de la pantalla.
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <p class="text-xs sm:text-sm font-bold text-slate-800">3. ¿Qué componente del patrón MVC actúa como orquestador recibiendo las peticiones de la Vista?</p>
+            <div class="space-y-2">
+              <button onclick="answerQuiz(3, true, this)" class="w-full text-left p-3 rounded-lg bg-white text-xs font-medium text-slate-700 border border-slate-300">
+                A) El Controlador (Controller).
+              </button>
+              <button onclick="answerQuiz(3, false, this)" class="w-full text-left p-3 rounded-lg bg-white text-xs font-medium text-slate-700 border border-slate-300">
+                B) La Base de Datos Relacional.
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <p class="text-xs sm:text-sm font-bold text-slate-800">4. ¿Cuál es una ventaja clave del Modelo de 3 Capas frente a un Monolito de 1 Capa?</p>
+            <div class="space-y-2">
+              <button onclick="answerQuiz(4, true, this)" class="w-full text-left p-3 rounded-lg bg-white text-xs font-medium text-slate-700 border border-slate-300">
+                A) Mantenibilidad y desacoplamiento: Se puede modificar la BD o la UI sin rehacer todo el sistema.
+              </button>
+              <button onclick="answerQuiz(4, false, this)" class="w-full text-left p-3 rounded-lg bg-white text-xs font-medium text-slate-700 border border-slate-300">
+                B) Que elimina la necesidad de usar servidores de base de datos.
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN GUÍA DOCENTE -->
+    <section id="sec-guia" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-md space-y-6 max-w-5xl mx-auto">
+        <div class="border-b border-slate-200 pb-4 flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-ucatec-blue flex items-center gap-2">
+              <i class="fa-solid fa-book-open text-ucatec-red"></i> Guía Didáctica Máster - Unidad 2 UCATEC
+            </h2>
+            <p class="text-xs text-slate-600 font-medium mt-1">Manual de uso paso a paso en aula para la Unidad 2</p>
+          </div>
+          <div class="text-right">
+            <span class="bg-ucatec-red/10 text-ucatec-red text-xs px-3 py-1 rounded-full font-bold border border-ucatec-red/20 inline-block">
+              Mgr. Ing. Gustavo Rojas Valdivia
+            </span>
+          </div>
+        </div>
+
+        <div class="space-y-4 text-xs text-slate-700 leading-relaxed">
+          <div class="bg-blue-50 p-4 rounded-xl border border-blue-200 space-y-2">
+            <h3 class="font-bold text-ucatec-blue">Guión Didáctico Sugerido para la Clase:</h3>
+            <ol class="list-decimal list-inside space-y-2">
+              <li><strong>Evolución (2.1):</strong> Alterne entre *Mainframe* y *Cliente Pesado* para explicar por qué colapsaban las redes de los años 90 debido al "Fat Client".</li>
+              <li><strong>3 Capas (2.2):</strong> Utilice el simulador interactivo para mostrar la ruta estricta: *Presentación* $\rightarrow$ *Lógica* $\rightarrow$ *Datos*. Remarque que la Vista nunca debe consultar directo a la BD.</li>
+              <li><strong>MVC (2.3):</strong> Presione el botón de la Vista para mostrar cómo el *Controlador* recibe la acción, solicita datos al *Modelo* y retorna la respuesta.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECCIÓN GLOSARIO -->
+    <section id="sec-glosario" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-md space-y-6 max-w-5xl mx-auto">
+        <h2 class="text-xl font-extrabold text-ucatec-blue border-b border-slate-200 pb-4">Glosario Técnico - Unidad 2</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <strong class="text-ucatec-blue block mb-1">Fat Client (Cliente Pesado):</strong>
+            Aplicación local que contiene la lógica de negocio y se conecta directamente a la BD.
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <strong class="text-purple-700 block mb-1">Patrón MVC:</strong>
+            Arquitectura de software que separa los datos (Modelo), la interfaz (Vista) y el control (Controlador).
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <strong class="text-emerald-700 block mb-1">Monolito:</strong>
+            Sistema donde todas las capas y componentes forman un único bloque ejecutable.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL DOCENTE -->
+  <div id="password-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <h3 class="font-extrabold text-slate-800 text-sm flex items-center gap-2">
+        <i class="fa-solid fa-lock text-ucatec-red"></i> Acceso Restringido Docente
+      </h3>
+      <form onsubmit="verifyPassword(event)" class="space-y-3">
+        <input type="password" id="input-docente-pass" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs font-mono" placeholder="Ingresa clave...">
+        <p id="pass-error-msg" class="text-xs text-rose-600 font-bold hidden">Contraseña incorrecta.</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closePasswordModal()" class="px-3 py-1.5 rounded text-xs font-bold text-slate-600">Cancelar</button>
+          <button type="submit" class="px-4 py-1.5 rounded text-xs font-bold text-white bg-ucatec-blue">Ingresar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="border-t-2 border-slate-200 bg-white py-4 text-center text-xs text-slate-600">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <span>UNIVERSIDAD UCATEC | Unidad 2: Evolución Cliente-Servidor</span>
+      <span>Docente: <strong class="text-ucatec-blue font-bold">Mgr. Ing. Gustavo Rojas Valdivia</strong></span>
+    </div>
+  </footer>
+
+  <script>
+    /* VARIABLES GLOBALES */
+    let isProtectedUnlocked = false;
+    let targetProtectedTab = null;
+    let quizPoints = 0;
+    let answeredQuestions = new Set();
+    let current3CapasStep = 0;
+
+    /* DATOS DE LAS ERAS HISTÓRICAS (2.1) */
+    const eraData = {
+      mainframe: {
+        title: "1. Era del Mainframe Centralizado (Años 60-70)",
+        tag: "Procesamiento 100% Centralizado",
+        uiLoc: "Terminal Boba",
+        uiDesc: "Solo muestra texto verde/negro recibido por línea serial. La terminal no tiene microprocesador para calcular nada.",
+        logicLoc: "Mainframe Central",
+        logicDesc: "Todas las reglas de negocio, cálculos de planillas y validaciones se procesan en la CPU principal del Mainframe.",
+        dataLoc: "Mainframe Central",
+        dataDesc: "Cintas magnéticas o discos primarios directamente conectados al Mainframe.",
+        pros: "Administración y seguridad 100% centralizadas. No había peligro de fuga de datos en clientes locales.",
+        cons: "Costo astronómico del hardware Mainframe y saturación total del equipo si aumentaba el número de terminales."
+      },
+      fatclient: {
+        title: "2. Era del Cliente Pesado / Fat Client (Años 80-90)",
+        tag: "Arquitectura de 2 Capas (Cliente-BD)",
+        uiLoc: "PC del Cliente",
+        uiDesc: "Interfaz gráfica rica en la PC del usuario (Windows Desktop / Visual Basic / Delphi).",
+        logicLoc: "PC del Cliente",
+        logicDesc: "La lógica de negocio reside en el cliente. La PC procesa los cálculos y envía comandos SQL directos a la BD.",
+        dataLoc: "Servidor de BD",
+        dataDesc: "Base de datos relacional central (Oracle, SQL Server) accesible directamente desde la red LAN.",
+        pros: "Aprovecha la potencia de cómputo de las nuevas computadoras personales (PC) liberando de carga al servidor.",
+        cons: "Grave problema de mantenimiento: Actualizar una regla de negocio exigía reinstalar el software en cientos de PCs."
+      },
+      thinclient: {
+        title: "3. Era del Cliente Ligero Web (Años 90-2000)",
+        tag: "Arquitectura de 3 Capas Web",
+        uiLoc: "Navegador Web",
+        uiDesc: "El cliente solo ejecuta un navegador web que renderiza documentos HTML simples entregados por la red.",
+        logicLoc: "Servidor Web / App",
+        logicDesc: "La lógica de negocio regresa al servidor (PHP, Java Servlets, ASP). El cliente no ejecuta lógica pesada.",
+        dataLoc: "Servidor de BD",
+        dataDesc: "Base de datos aislada protegida detrás del servidor web de aplicaciones.",
+        pros: "Mantenimiento centralizado e inmediato. Al actualizar el servidor web, todos los usuarios ven el cambio al instante.",
+        cons: "Páginas estáticas lentas con recarga completa de pantalla en cada clic del usuario."
+      },
+      modern: {
+        title: "4. Era Multicapa Moderna & APIs / SPA (2010+)",
+        tag: "Arquitectura Desacoplada (API/Frontend)",
+        uiLoc: "App Móvil / SPA React",
+        uiDesc: "Frontend inteligente ejecuta la interfaz localmente y solo intercambia datos livianos mediante JSON.",
+        logicLoc: "Microservicios",
+        logicDesc: "Servicios REST autónomos e independientes empaquetados en contenedores (Docker/Kubernetes).",
+        dataLoc: "BD Distribuida / Cache",
+        dataDesc: "Bases de datos SQL, NoSQL y memorias caché (Redis) optimizadas por microservicio.",
+        pros: "Alta escalabilidad, tolerancia a fallos y desarrollo independiente por equipos.",
+        cons: "Mayor complejidad de orquestación y monitoreo de red."
+      }
+    };
+
+    /* NAVEGACIÓN POR PESTAÑAS */
+    function switchTab(tabId) {
+      if ((tabId === 'guia' || tabId === 'glosario') && !isProtectedUnlocked) {
+        targetProtectedTab = tabId;
+        document.getElementById('pass-error-msg').classList.add('hidden');
+        document.getElementById('input-docente-pass').value = '';
+        document.getElementById('password-modal').classList.remove('hidden');
+        return;
+      }
+
+      document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('bg-ucatec-blue', 'text-white', 'shadow-sm');
+        btn.classList.add('text-slate-600');
+      });
+
+      const sectionEl = document.getElementById(`sec-${tabId}`);
+      if (sectionEl) sectionEl.classList.remove('hidden');
+      
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-ucatec-blue', 'text-white', 'shadow-sm');
+        activeBtn.classList.remove('text-slate-600');
+      }
+    }
+
+    function closePasswordModal() {
+      document.getElementById('password-modal').classList.add('hidden');
+    }
+
+    function verifyPassword(event) {
+      event.preventDefault();
+      const passInput = document.getElementById('input-docente-pass').value.trim().toLowerCase();
+      if (passInput === 'santi') {
+        isProtectedUnlocked = true;
+        closePasswordModal();
+        if (targetProtectedTab) switchTab(targetProtectedTab);
+      } else {
+        document.getElementById('pass-error-msg').classList.remove('hidden');
+      }
+    }
+
+    /* MÓDULO 2.1: EVOLUCIÓN HISTÓRICA */
+    function selectEra(eraKey) {
+      const data = eraData[eraKey];
+      ['mainframe', 'fatclient', 'thinclient', 'modern'].forEach(k => {
+        const btn = document.getElementById(`btn-era-${k}`);
+        if (btn) {
+          btn.className = (k === eraKey) ?
+            'p-3.5 bg-blue-50 border-2 border-ucatec-blue rounded-xl text-left hover:bg-blue-100 transition-all shadow-sm' :
+            'p-3.5 bg-white border border-slate-200 rounded-xl text-left hover:bg-blue-50 transition-all shadow-sm';
+        }
+      });
+
+      document.getElementById('era-main-title').innerText = data.title;
+      document.getElementById('era-paradigm-tag').innerText = data.tag;
+      
+      document.getElementById('tag-ui-location').innerText = data.uiLoc;
+      document.getElementById('desc-ui').innerText = data.uiDesc;
+
+      document.getElementById('tag-logic-location').innerText = data.logicLoc;
+      document.getElementById('desc-logic').innerText = data.logicDesc;
+
+      document.getElementById('tag-data-location').innerText = data.dataLoc;
+      document.getElementById('desc-data').innerText = data.dataDesc;
+
+      document.getElementById('era-pros').innerText = data.pros;
+      document.getElementById('era-cons').innerText = data.cons;
+    }
+
+    /* MÓDULO 2.2: MODELO DE 3 CAPAS */
+    function reset3CapasFlow() {
+      current3CapasStep = 0;
+      update3CapasUI();
+    }
+
+    function next3CapasStep() {
+      if (current3CapasStep < 3) {
+        current3CapasStep++;
+        update3CapasUI();
+      }
+    }
+
+    function prev3CapasStep() {
+      if (current3CapasStep > 0) {
+        current3CapasStep--;
+        update3CapasUI();
+      }
+    }
+
+    function update3CapasUI() {
+      const c1 = document.getElementById('card-capa-1');
+      const c2 = document.getElementById('card-capa-2');
+      const c3 = document.getElementById('card-capa-3');
+      const s1 = document.getElementById('status-capa-1');
+      const s2 = document.getElementById('status-capa-2');
+      const s3 = document.getElementById('status-capa-3');
+      const title = document.getElementById('title-3capas-step');
+      const desc = document.getElementById('desc-3capas-step');
+      const action = document.getElementById('select-3capas-action').value;
+
+      document.getElementById('btn-3capas-prev').disabled = current3CapasStep === 0;
+      document.getElementById('btn-3capas-next').disabled = current3CapasStep === 3;
+
+      [c1, c2, c3].forEach(c => c.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 space-y-3 transition-all opacity-50');
+
+      if (current3CapasStep === 0) {
+        title.innerText = "Paso 0: Preparado para iniciar";
+        desc.innerText = "Haz clic en 'Siguiente Paso' para observar el recorrido de la petición entre las 3 capas.";
+        s1.innerText = "Estado: Esperando acción del usuario.";
+        s2.innerText = "Estado: Inactivo.";
+        s3.innerText = "Estado: Inactivo.";
+      } else if (current3CapasStep === 1) {
+        c1.className = "bg-white border-2 border-blue-600 rounded-2xl p-5 space-y-3 transition-all active-node shadow-lg opacity-100";
+        title.innerText = "Paso 1: Captura de datos en la Capa de Presentación (UI)";
+        desc.innerText = "El alumno llena el formulario e interactúa con la interfaz. La Capa 1 no valida reglas complejas ni accede a la BD.";
+        s1.innerText = `[CAPA 1 ACTIVE] Capturando datos para: ${action}...`;
+        s2.innerText = "Estado: Esperando payload HTTP...";
+        s3.innerText = "Estado: Inactivo.";
+      } else if (current3CapasStep === 2) {
+        c2.className = "bg-white border-2 border-purple-600 rounded-2xl p-5 space-y-3 transition-all active-node shadow-lg opacity-100";
+        title.innerText = "Paso 2: Procesamiento de Reglas en la Capa de Lógica de Negocio";
+        desc.innerText = "El Servidor de Aplicaciones valida créditos académicos, horario sin cruces y autenticación antes de invocar la BD.";
+        s1.innerText = "[CAPA 1] En espera de respuesta.";
+        s2.innerText = `[CAPA 2 ACTIVE] Ejecutando algoritmo de validación para '${action}'...`;
+        s3.innerText = "Estado: Esperando consulta SQL/ORM...";
+      } else if (current3CapasStep === 3) {
+        c3.className = "bg-white border-2 border-emerald-600 rounded-2xl p-5 space-y-3 transition-all active-node shadow-lg opacity-100";
+        title.innerText = "Paso 3: Persistencia Segura en la Capa de Datos (BD)";
+        desc.innerText = "La consulta SQL ejecuta la transacción ACID en la BD y retorna los registros confirmados a la Capa de Lógica.";
+        s1.innerText = "[CAPA 1] Renderizando confirmación exitosa.";
+        s2.innerText = "[CAPA 2] Formateando respuesta para UI.";
+        s3.innerText = `[CAPA 3 ACTIVE] Transacción commit en tabla para '${action}'. 200 OK.`;
+      }
+    }
+
+    /* MÓDULO 2.3: MODELO VISTA CONTROLADOR (MVC) */
+    function triggerMvcFlow() {
+      const carrera = document.getElementById('mvc-input-carrera').value || 'Sistemas';
+      const controllerLog = document.getElementById('mvc-controller-log');
+      const modelLog = document.getElementById('mvc-model-log');
+
+      controllerLog.innerHTML = `<span class="text-purple-700 font-bold">1. Petición RECIBIDA:</span> GET /estudiantes?carrera=${encodeURIComponent(carrera)}`;
+      
+      setTimeout(() => {
+        modelLog.innerHTML = `<span class="text-emerald-700 font-bold">2. Consulta ORM:</span> Estudiante::where('carrera', '${carrera}')->get(); [24 registros retornados]`;
+      }, 600);
+
+      setTimeout(() => {
+        controllerLog.innerHTML = `<span class="text-purple-700 font-bold">3. Renderizado:</span> Seleccionando Vista 'estudiantes.blade.php' con 24 tuplas.`;
+      }, 1200);
+    }
+
+    /* QUIZ DE AULA */
+    function answerQuiz(qNum, isCorrect, btnElement) {
+      if (answeredQuestions.has(qNum)) return;
+      answeredQuestions.add(qNum);
+
+      const buttons = btnElement.parentElement.querySelectorAll('button');
+      buttons.forEach(b => b.disabled = true);
+
+      if (isCorrect) {
+        btnElement.className = 'w-full text-left p-3 rounded-lg bg-emerald-100 text-emerald-900 border-2 border-emerald-500 text-xs font-bold';
+        quizPoints++;
+      } else {
+        btnElement.className = 'w-full text-left p-3 rounded-lg bg-rose-100 text-rose-900 border-2 border-rose-500 text-xs font-bold';
+      }
+
+      document.getElementById('quiz-score').innerText = `Puntos: ${quizPoints}/4`;
+    }
+
+    /* INICIALIZACIÓN */
+    window.onload = function() {
+      switchTab('evolucion');
+      selectEra('mainframe');
+      reset3CapasFlow();
+    };
+  </script>
+</body>
+</html>
